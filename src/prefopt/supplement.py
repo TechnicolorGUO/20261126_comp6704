@@ -69,16 +69,20 @@ def exclusive_snapshot():
     fields = dict(field.split("=", 1) for field in node_info.split() if "=" in field)
     configured = dict(item.split("=", 1) for item in fields["CfgTRES"].split(","))
     allocated = dict(item.split("=", 1) for item in fields["AllocTRES"].split(","))
+    info = subprocess.check_output(["scontrol", "show", "job", "-o", job], text=True)
+    job_fields = dict(field.split("=", 1) for field in info.split() if "=" in field)
+    sharing = job_fields.get("OverSubscribe")
     assigned = os.environ["SLURM_JOB_GPUS"].split(",")
-    if (active != [job] or int(configured["gres/gpu"]) != len(set(assigned)) or
-            any(allocated.get(k) != configured[k] for k in ("cpu", "gres/gpu"))):
+    if (active != [job] or sharing not in ("NO", "EXCLUSIVE") or
+            int(configured["gres/gpu"]) != len(set(assigned)) or
+            allocated.get("gres/gpu") != configured["gres/gpu"]):
         raise RuntimeError(f"Whole-node allocation required: jobs={active}, allocation={allocated}")
     apps = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid,gpu_uuid",
                                     "--format=csv,noheader,nounits"], text=True)
     for line in apps.splitlines():
         if line and line.split(",", 1)[0].strip() != str(os.getpid()):
             raise RuntimeError(f"Another compute process is active on {node}")
-    return {"utc": datetime.now(timezone.utc).isoformat(), "node": node, "jobs": active,
+    return {"utc": datetime.now(timezone.utc).isoformat(), "node": node, "jobs": active, "oversubscribe": sharing,
             "configured": configured, "allocated": allocated, "job_gpus": assigned}
 
 

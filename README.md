@@ -49,3 +49,17 @@ Slurm job `1444` used physical RTX 3090 cards 1–4 on compsome. PCI addresses a
 The GPU smoke record in `artifacts/smoke/passed.json` includes cache parity, padding and exact checkpoint-recovery measurements. The evaluation stage also measures parameter displacement for full and accumulated batches on the same 16 real examples under FP32 and deployment precision. That comparison is stored in `artifacts/smoke/accumulation.json`.
 
 All 35 screening runs and 27 formal runs completed. The per-seed table in `artifacts/results/per_seed.csv` locates the final prediction files and checkpoints on the data volume. [Endpoint results](reports/results/main.csv) · [Paired comparisons](reports/results/paired.csv) · [Run record](reports/results/audit.json)
+
+## Reproducing the follow-up measurements
+
+The SimPO comparison uses the saved endpoint predictions. The precision check samples nine disjoint batches from three training length strata with seed 6704. The exclusive benchmark replays the original configurations, GPU UUID and batch order, with ten warm-up steps and steps 11–26 for each timing. DPO-A also records steps 11–50. The GPU commands below are for the eight-3090 node on compsome.
+
+```bash
+.venv/bin/python -m prefopt simpo-robustness
+sbatch --qos=normal --gres=gpu:1 --cpus-per-task=8 --mem=48G --time=00:30:00 job.sh accumulation-by-length
+sbatch --qos=preemptible --nodes=1 --exclusive --gres=gpu:8 --cpus-per-task=8 --mem=64G --time=00:25:00 job.sh benchmark-exclusive
+```
+
+Raw follow-up measurements are in `artifacts/supplement`. GPU outputs are grouped by Slurm job ID. Each exclusive timing checks the Slurm allocation and GPU compute processes before and after measurement. [Supplementary results](REPORT.md#精度与效率复核)
+
+After the exclusive run completes, `python3 scripts/render_exclusive_report.py artifacts/supplement/exclusive/JOB_ID` verifies the raw step windows, updates the timing columns of the published endpoint table, and adds throughput and time-to-threshold results to the report.
