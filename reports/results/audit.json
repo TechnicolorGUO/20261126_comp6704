@@ -1,0 +1,30 @@
+{
+  "formal_completed": 27,
+  "formal_expected": 27,
+  "pending": [],
+  "base_evaluations": {
+    "validation": 1,
+    "test": 1
+  },
+  "test_pairs": 1621,
+  "ids_match": true,
+  "manifest_sha256": "e6ad9dc4c47e1848233e956bcd18a379adbe829c40b1b63b11ee8413af834402",
+  "engine": "38d260409562a754690becf161e53112b4f4a8eef25d7cc82bf786d3a142a356",
+  "seeds": [
+    19,
+    42,
+    67
+  ],
+  "sweep_attempts": 35,
+  "failed_candidates": 0,
+  "steps": 256,
+  "micro": 8,
+  "precision": "bf16",
+  "benchmark_job": "1444",
+  "training_jobs": [
+    "1444"
+  ],
+  "training_commits": [
+    "c463a17b038efd4ea51bc02e6975e0f7a8c17563"
+  ]
+}

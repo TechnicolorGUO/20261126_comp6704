@@ -2,6 +2,8 @@
 
 This experiment compares SFT, DPO, IPO, normalized hinge and SimPO on Qwen2.5-0.5B-Instruct, then compares five optimizers on DPO. Each formal run uses one RTX 3090. Four independent workers share one Slurm allocation. The fixed decisions live in `configs/experiment.yaml`.
 
+[中文实验简报 · Results and figures](REPORT.md)
+
 ## Reproduction on compsome
 
 The environment uses Python 3.10.12, PyTorch 2.7.1+cu118, Transformers 4.57.6 and PEFT 0.18.1. Dependencies and the editable package are pinned by `uv.lock`. The model revision is `7ae557604adf67be50417f59c2c2f167def9a775`. UltraFeedback revision `3949bf5f8c17c394422ccfab0c31ea9c20bdeb85` supplies the two raw preference Parquet files. The YAML contains their SHA-256 digests and the local model and data paths. Set `PREFOPT_MODEL`, `PREFOPT_RAW` or `PREFOPT_ARTIFACTS` to override locations.
@@ -46,4 +48,4 @@ Slurm job `1444` used physical RTX 3090 cards 1–4 on compsome. PCI addresses a
 
 The GPU smoke record in `artifacts/smoke/passed.json` includes cache parity, padding and exact checkpoint-recovery measurements. The evaluation stage also measures parameter displacement for full and accumulated batches on the same 16 real examples under FP32 and deployment precision. That comparison is stored in `artifacts/smoke/accumulation.json`.
 
-All 35 screening runs and 27 formal runs completed. The static report includes the ten endpoint scores, four paired comparisons and three figures. The per-seed table locates all final prediction files and checkpoints. [Experiment report](artifacts/results/report.md) · [Endpoint results](artifacts/results/main.csv) · [Prediction index](artifacts/results/per_seed.csv)
+All 35 screening runs and 27 formal runs completed. The per-seed table in `artifacts/results/per_seed.csv` locates the final prediction files and checkpoints on the data volume. [Endpoint results](reports/results/main.csv) · [Paired comparisons](reports/results/paired.csv) · [Run record](reports/results/audit.json)
