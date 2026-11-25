@@ -16,7 +16,8 @@ from .evaluate import evaluate
 from .objectives import objective
 from .optim import learning_rate, optimizer_for
 from .reference import References
-from .scoring import collate, gpu_info, load_model, scores
+from .hardware import gpu_info
+from .scoring import collate, load_model, scores
 from .storage import atomic, canonical, digest, git_version, lines, read, sha, write_json, write_lines
 
 

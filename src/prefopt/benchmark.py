@@ -8,7 +8,7 @@ import torch
 
 from .data import Corpus, pair_length, prepare
 from .reference import References, reference
-from .scoring import gpu_info
+from .hardware import gpu_info
 from .smoke import smoke
 from .storage import digest, read, write_json
 from .train import Engine, configuration, engine_signature

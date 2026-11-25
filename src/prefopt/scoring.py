@@ -1,7 +1,5 @@
 import os
 import random
-import re
-import subprocess
 from dataclasses import dataclass
 
 import numpy as np
@@ -113,21 +111,3 @@ def load_model(exp, seed, adapter, precision="bf16"):
     net.to("cuda")
     net.train(adapter)
     return net
-
-
-def gpu_info():
-    props = torch.cuda.get_device_properties(0)
-    uuid = str(props.uuid)
-    inventory = subprocess.check_output(["nvidia-smi", "--query-gpu=index,uuid,pci.bus_id",
-                                         "--format=csv,noheader,nounits"], text=True)
-    for line in inventory.splitlines():
-        idx, gpu_uuid, pci = [s.strip() for s in line.split(",")]
-        if gpu_uuid.removeprefix("GPU-").lower() == uuid.removeprefix("GPU-").lower():
-            # NVML indices inside Slurm can be renumbered. Resolve the server's index by PCI address.
-            monitor = subprocess.run(["nvidia-smi-user"],capture_output=True,text=True,check=True).stdout
-            by_bus = {bus.lower():int(i) for i,bus in re.findall(
-                r"\|\s*(\d+)\s+NVIDIA[^|\n]+\|\s*([0-9a-fA-F]{8}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.\d)",monitor)}
-            return {"name": props.name, "physical": by_bus.get(pci.lower(),pci), "allocation_index":int(idx),
-                    "uuid": gpu_uuid, "pci": pci,
-                    "job": os.getenv("SLURM_JOB_ID"), "visible": os.getenv("CUDA_VISIBLE_DEVICES")}
-    raise RuntimeError(f"GPU UUID {uuid} missing from Slurm job's GPU inventory")

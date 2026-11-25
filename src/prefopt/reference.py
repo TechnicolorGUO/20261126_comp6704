@@ -6,7 +6,8 @@ import torch
 
 from .data import Corpus
 from .evaluate import read_table, score_pairs, write_table
-from .scoring import gpu_info, load_model
+from .hardware import gpu_info
+from .scoring import load_model
 from .storage import digest, read, sha, write_json
 
 

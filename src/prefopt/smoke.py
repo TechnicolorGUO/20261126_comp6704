@@ -7,7 +7,8 @@ import torch.nn.functional as F
 from .data import Corpus, pair_length
 from .evaluate import read_table, score_pairs
 from .reference import References
-from .scoring import FrozenHeadLogprob, collate, gpu_info, scores
+from .hardware import gpu_info
+from .scoring import FrozenHeadLogprob, collate, scores
 from .storage import lines, read, write_json
 from .train import Engine, checkpoint_path, complete, configuration, engine_signature, fit, run_dir
 

@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 
 from .storage import Experiment
 
@@ -16,6 +17,9 @@ def main():
     p.add_argument("--lock")
     p.add_argument("--task", help=argparse.SUPPRESS)
     args = p.parse_args()
+    if args.gpus and args.stage in ("reference","smoke","benchmark"):
+        from .queue import devices
+        os.environ["CUDA_VISIBLE_DEVICES"] = devices(args.gpus)[0]
     exp = Experiment.load(args.config, args.artifacts)
     if args.stage == "prepare":
         from .data import prepare

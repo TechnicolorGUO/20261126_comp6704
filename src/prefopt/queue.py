@@ -13,7 +13,7 @@ import torch
 from .data import Corpus
 from .evaluate import evaluate
 from .reference import References, cache_paths, reference
-from .scoring import gpu_info
+from .hardware import gpu_info
 from .storage import canonical, digest, git_version, read, sha, write_json, write_lines
 from .train import Engine, checkpoint_path, complete, configuration, engine_signature, run_dir
 
