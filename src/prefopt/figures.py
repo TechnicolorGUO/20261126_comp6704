@@ -20,7 +20,8 @@ def series(records,cid,split,metric):
 
 def save(fig,root,name):
     for ext in ("png","pdf"):
-        fig.savefig(root/(name+"."+ext),dpi=200,bbox_inches="tight",facecolor="white")
+        metadata = {"CreationDate": None, "ModDate": None} if ext == "pdf" else {}
+        fig.savefig(root/(name+"."+ext),dpi=200,bbox_inches="tight",facecolor="white",metadata=metadata)
     plt.close(fig)
 
 

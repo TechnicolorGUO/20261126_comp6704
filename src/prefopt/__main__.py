@@ -43,6 +43,8 @@ def main():
         formal(exp, args.gpus, args.method, args.optimizer, args.seed, args.lock)
     elif args.stage == "evaluate":
         from .queue import final_evaluation
+        from .verify_accumulation import verify_accumulation
+        verify_accumulation(exp)
         final_evaluation(exp, args.gpus, args.lock)
     elif args.stage == "summarize":
         from .summarize import summarize

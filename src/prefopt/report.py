@@ -53,6 +53,20 @@ def report(exp, root, main, pairs, curves, conv, audit):
         vals=[r[field] for r in curves if r["config_id"]==cid and r["step"]==audit["steps"] and r["split"]=="validation"]
         if vals:
             lines.append(f"在共同终点，{cid} 验证对中{label}为 {100*mean(vals):.2f}%（三种子均值）。")
+    candidates=read(exp.art/"selection/candidates.json")
+    first={}
+    for cid in ("DPO-A","DPO-R","DPO-AG"):
+        grid=sorted((r for r in candidates[cid] if r["kind"]=="grid" and r["valid"]),key=lambda r:r["lr"])
+        if len(grid)==3 and grid[1].get("early"):
+            first[cid]=grid[1]["early"][0]
+    if len(first)==3:
+        adam,rms,ada=[first[c] for c in ("DPO-A","DPO-R","DPO-AG")]
+        lines.extend(["","在种子 11 的中档学习率短跑中，按首步裁剪后绝对梯度大于 0.00001 的坐标计算，"
+                      f"参数绝对位移除以实际学习率的中位数为 AdamW {adam['first_step_median_abs_delta_over_lr']:.4f}、"
+                      f"RMSprop {rms['first_step_median_abs_delta_over_lr']:.4f}、"
+                      f"Adagrad {ada['first_step_median_abs_delta_over_lr']:.4f}。"
+                      f"AdamW 与 RMSprop 的实际首步学习率同为 {adam['lr']:.6g}，全体 LoRA 参数 L2 位移分别为 "
+                      f"{adam['update_norm']:.6f} 和 {rms['update_norm']:.6f}。[前八步实测](early_steps.csv)"])
     lines.extend(["","![目标导数与实测间隔](figure1_objectives.png)","","![排序与回答得分](figure2_ranking.png)",
                   "","![DPO 优化器](figure3_optimizers.png)","","## 数据和复现","",
                   f"数据划分种子为 6704。训练来源的 {filtering['train_prefs']['official']:,} 对中有 "
@@ -78,5 +92,13 @@ def report(exp, root, main, pairs, curves, conv, audit):
                   "",
                   "[逐种子结果](per_seed.csv) · [成对统计](paired.csv) · [长度诊断](lengths.csv) · "
                   "[效率与资源](efficiency.csv) · [SGD 同卡对照](sgd_pairs.csv) · [完整运行清单](runs.csv)"])
+    control = exp.art/"smoke/accumulation.json"
+    if control.exists():
+        data=read(control)
+        micro=str(data["deployed_micro"])
+        compare=data["against_full_batch"]
+        lines.extend(["",f"额外用同一初值和 16 个真实提示核对了正式使用的 {micro} 对微批。"
+                      f"相对 16 对整批的更新 L2 差在 FP32 控制下为 {compare['fp32'][micro]['relative_l2']:.3g}，"
+                      f"在实际 {audit['precision'].upper()} 精度下为 {compare[audit['precision']][micro]['relative_l2']:.3g}。"])
     with atomic(root/"report.md") as tmp:
         tmp.write_text("\n".join(lines)+"\n")

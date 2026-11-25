@@ -39,3 +39,9 @@ The run directory records the effective settings, software and Git version, step
 ```
 
 The summary reads saved predictions, checks the test prompt IDs, and rebuilds the report, CSV tables and three figures (PNG and PDF) in `artifacts/results`. Start with `results/report.md` inside that directory tree. Benchmark measurements are under `artifacts/benchmarks`, the selection record is under `artifacts/selection`, and predictions and checkpoints are under `artifacts/runs`. Each result can be traced to a configuration, seed, checkpoint and prediction file. In a fresh checkout, create the convenience link with `ln -s /data/beichen/20261126_comp6704/artifacts artifacts`, or pass the absolute artifacts path to the CLI.
+
+## Recorded four-GPU run
+
+Slurm job `1444` used physical RTX 3090 cards 1–4 on compsome. PCI addresses and UUIDs identify devices across cgroups. Formal training used Git revision `c463a17b038efd4ea51bc02e6975e0f7a8c17563`. The common settings were BF16, a 1,024-token limit, two microbatches of eight prompts per update, and 256 optimizer updates. LoRA updated 1,081,344 parameters. The training, validation and final-test splits contain 2,048, 256 and 1,621 preference pairs respectively. The split and token manifest has SHA-256 `e6ad9dc4c47e1848233e956bcd18a379adbe829c40b1b63b11ee8413af834402`.
+
+The GPU smoke record in `artifacts/smoke/passed.json` includes cache parity, padding and exact checkpoint-recovery measurements. The evaluation stage also measures parameter displacement for full and accumulated batches on the same 16 real examples under FP32 and deployment precision. That comparison is stored in `artifacts/smoke/accumulation.json`.
