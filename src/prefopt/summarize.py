@@ -8,6 +8,7 @@ import torch
 
 from .evaluate import read_table
 from .figures import figures
+from .report import report
 from .storage import atomic, lines, read, sha, write_json
 from .train import checkpoint_path, complete
 
@@ -264,4 +265,5 @@ def summarize(exp):
            "benchmark_job":budget["job"],"training_jobs":sorted({r["job"] for r in efficiency}),
            "training_commits":sorted({r["git"] for r in efficiency})}
     write_json(root/"audit.json",audit)
+    report(exp,root,main,pairs,curves,convergence,audit)
     print("Summary complete",audit,flush=True)

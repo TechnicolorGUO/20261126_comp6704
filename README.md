@@ -38,4 +38,4 @@ The run directory records the effective settings, software and Git version, step
 .venv/bin/python -m prefopt summarize --artifacts artifacts
 ```
 
-The summary reads saved predictions, checks the test prompt IDs, and rebuilds the CSV tables and three figures in `artifacts/results`. Benchmark measurements are under `artifacts/benchmarks`, the selection record is under `artifacts/selection`, and predictions and checkpoints are under `artifacts/runs`. Each result can be traced to a configuration, seed, checkpoint and prediction file.
+The summary reads saved predictions, checks the test prompt IDs, and rebuilds the report, CSV tables and three figures (PNG and PDF) in `artifacts/results`. Start with `results/report.md` inside that directory tree. Benchmark measurements are under `artifacts/benchmarks`, the selection record is under `artifacts/selection`, and predictions and checkpoints are under `artifacts/runs`. Each result can be traced to a configuration, seed, checkpoint and prediction file. In a fresh checkout, create the convenience link with `ln -s /data/beichen/20261126_comp6704/artifacts artifacts`, or pass the absolute artifacts path to the CLI.
