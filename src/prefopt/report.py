@@ -10,12 +10,14 @@ def report(exp, root, main, pairs, curves, conv, audit):
     filtering=read(exp.data/"filtering.json")
     selected=[r for r in main if r["config_id"]!="Base"]
     best=max(selected,key=lambda r:r["accuracy_pct_mean"])
+    sft_difference=f"相对 SFT 提高了 {best['vs_sft_pp']:.2f} 个百分点。" if best.get("vs_sft_pp") is not None else ""
     lines=[
         "# COMP6704 离线偏好优化实验结果",
         "",
         f"在 {audit['test_pairs']:,} 个共同测试提示上，{best['config_id']} 的三种子平均排序准确率最高，为 "
         f"{best['accuracy_pct_mean']:.2f}%（样本标准差 {best['accuracy_pct_sd']:.2f} 个百分点）。"
-        f"冻结 Base 的准确率为 {main[0]['accuracy_pct_mean']:.2f}%。准确率以每个回答的平均 token 对数概率排序，平局计半分。",
+        f"{sft_difference}冻结 Base 的准确率为 {main[0]['accuracy_pct_mean']:.2f}%。"
+        "准确率以每个回答的平均 token 对数概率排序，平局计半分。",
         "",
         "## 共同终点",
         "",
@@ -36,8 +38,10 @@ def report(exp, root, main, pairs, curves, conv, audit):
     for row in pairs:
         lines.append(f"| {row['first']} − {row['second']} | {row['mean_pp']:+.2f} | "
                      f"[{row['low95_pp']:+.2f}, {row['high95_pp']:+.2f}] |")
-    lines.extend(["","每个 bootstrap 样本对两个方法和三个种子共用同一组提示索引。区间表示固定这三个种子时，测试提示抽样带来的波动。",
-                  "","## 训练与效率",""])
+    lines.extend(["","每个 bootstrap 样本对两个方法和三个种子共用同一组提示索引。区间表示固定这三个种子时，测试提示抽样带来的波动。"])
+    if len(pairs)==4 and all(r["low95_pp"]<=0<=r["high95_pp"] for r in pairs):
+        lines.append("四组预设比较的区间都包含零。在这一测试集规模下，这些差异的方向仍有不确定性。")
+    lines.extend(["","## 训练与效率",""])
     for cid in ("DPO-A","DPO-S","DPO-N","DPO-AG","DPO-R"):
         rows=[r for r in conv if r["config_id"]==cid]
         if rows:
@@ -53,6 +57,11 @@ def report(exp, root, main, pairs, curves, conv, audit):
         vals=[r[field] for r in curves if r["config_id"]==cid and r["step"]==audit["steps"] and r["split"]=="validation"]
         if vals:
             lines.append(f"在共同终点，{cid} 验证对中{label}为 {100*mean(vals):.2f}%（三种子均值）。")
+    sim=[r for r in curves if r["config_id"]=="SimPO-A" and r["step"]==audit["steps"] and r["split"]=="validation"]
+    if sim:
+        lines.extend(["",f"在固定验证集上，SimPO 的 chosen 与 rejected 平均每 token 对数概率相对 Base "
+                      f"分别变化了 {mean(r['chosen_ref_change'] for r in sim):+.3f} 和 "
+                      f"{mean(r['rejected_ref_change'] for r in sim):+.3f} nats/token。"])
     candidates=read(exp.art/"selection/candidates.json")
     first={}
     for cid in ("DPO-A","DPO-R","DPO-AG"):
@@ -84,21 +93,20 @@ def report(exp, root, main, pairs, curves, conv, audit):
                   f"初始 DPO 实测为 {smoke['initial_dpo']:.6f}。按缓存分批重算的最大每 token 误差为 "
                   f"{smoke['cached_same_shape_error']:.3g}，改变实测批形状后的最大每 token 误差为 "
                   f"{smoke['mixed_shape_max_avg_error']:.4f}。两步恢复测试中，LoRA 参数与验证预测的最大绝对差分别为 "
-                  f"{smoke['resume_weight_error']:.3g} 和 {smoke['resume_prediction_error']:.3g}。"
-                  f"真实 BF16 样本的整批与累积更新相对 L2 差为 {100*smoke['accumulation_relative_update_error']:.2f}%。",
-                  "",
-                  f"训练代码提交为 {', '.join(audit['training_commits'])}。在项目根目录运行 "
-                  "`.venv/bin/python -m prefopt summarize --artifacts artifacts` 可从现有输出重建表图。",
-                  "",
-                  "[逐种子结果](per_seed.csv) · [成对统计](paired.csv) · [长度诊断](lengths.csv) · "
-                  "[效率与资源](efficiency.csv) · [SGD 同卡对照](sgd_pairs.csv) · [完整运行清单](runs.csv)"])
+                  f"{smoke['resume_weight_error']:.3g} 和 {smoke['resume_prediction_error']:.3g}。"])
     control = exp.art/"smoke/accumulation.json"
     if control.exists():
         data=read(control)
         micro=str(data["deployed_micro"])
         compare=data["against_full_batch"]
-        lines.extend(["",f"额外用同一初值和 16 个真实提示核对了正式使用的 {micro} 对微批。"
-                      f"相对 16 对整批的更新 L2 差在 FP32 控制下为 {compare['fp32'][micro]['relative_l2']:.3g}，"
-                      f"在实际 {audit['precision'].upper()} 精度下为 {compare[audit['precision']][micro]['relative_l2']:.3g}。"])
+        lines.extend(["",f"用同一初值和 16 个真实提示比较一次参数更新。正式使用的 {micro} 对微批相对 16 对整批，"
+                      f"在 FP32 下的更新向量相对 L2 差为 {100*compare['fp32'][micro]['relative_l2']:.4f}%，"
+                      f"在 {audit['precision'].upper()} 下为 {100*compare[audit['precision']][micro]['relative_l2']:.2f}%。"
+                      f"BF16 的 4 对微批对照为 {100*smoke['accumulation_relative_update_error']:.2f}%。"
+                      "正式运行统一使用已锁定的微批大小。"])
+    lines.extend(["",f"训练代码提交为 {', '.join(audit['training_commits'])}。在项目根目录运行 "
+                  "`.venv/bin/python -m prefopt summarize --artifacts artifacts` 可从现有输出重建表图。",
+                  "","[逐种子结果](per_seed.csv) · [成对统计](paired.csv) · [长度诊断](lengths.csv) · "
+                  "[效率与资源](efficiency.csv) · [SGD 同卡对照](sgd_pairs.csv) · [完整运行清单](runs.csv)"])
     with atomic(root/"report.md") as tmp:
         tmp.write_text("\n".join(lines)+"\n")
