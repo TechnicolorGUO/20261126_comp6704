@@ -1,0 +1,54 @@
+model:
+  id: Qwen/Qwen2.5-0.5B-Instruct
+  revision: 7ae557604adf67be50417f59c2c2f167def9a775
+  path: /data/models/Qwen2.5-0.5B-Instruct
+  weights_sha256: fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe
+  lora: {r: 16, lora_alpha: 32, lora_dropout: 0.0, target_modules: [q_proj, v_proj]}
+dataset:
+  id: HuggingFaceH4/ultrafeedback_binarized
+  revision: 3949bf5f8c17c394422ccfab0c31ea9c20bdeb85
+  path: /data/beichen/20261126_comp6704/data
+  raw_sha256:
+    train_prefs: 0f951ca4502001d31f3e4c70716ae51d20e4ce4f847d12b6a6695a40d4d353a8
+    test_prefs: e9dab2789f419d4204d73ec2c860af6d88d466b906e0109e69b96075467eb389
+  max_length: 1024
+  fallback_length: 768
+  seed: 6704
+  train: 2048
+  validation: 256
+  probe: 256
+  tuning: 1024
+artifacts: /data/beichen/20261126_comp6704/artifacts
+formal_seeds: [19, 42, 67]
+tuning_seed: 11
+training:
+  effective_batch: 16
+  micro_candidates: [4, 8]
+  gradient_clip: 1.0
+  warmup: 8
+  sweep_steps: 64
+  full_steps: 256
+  short_steps: 128
+  deadline: '2026-11-27T23:00:00+08:00'
+  log_interval: 16
+  eval_interval: 64
+  tie: 0.000001
+  bootstrap_seed: 6704
+  bootstrap_samples: 2000
+  eval_micro: 4
+optimizers:
+  adamw: {grid: [0.00001, 0.00005, 0.0002], betas: [0.9, 0.999], eps: 0.00000001, amsgrad: false}
+  sgd: {grid: [0.001, 0.01, 0.1], momentum: 0.9, dampening: 0, nesterov: false}
+  nesterov: {grid: [0.001, 0.01, 0.1], momentum: 0.9, dampening: 0, nesterov: true}
+  adagrad: {grid: [0.001, 0.005, 0.02], lr_decay: 0, initial_accumulator_value: 0, eps: 1.0e-10}
+  rmsprop: {grid: [0.00001, 0.00005, 0.0002], alpha: 0.99, momentum: 0, centered: false, eps: 0.00000001}
+methods:
+  SFT: {method: sft, optimizer: adamw, beta: 0.0}
+  DPO-A: {method: dpo, optimizer: adamw, beta: 0.1}
+  IPO-A: {method: ipo, optimizer: adamw, beta: 1.0}
+  Hinge-A: {method: hinge, optimizer: adamw, beta: 0.1}
+  SimPO-A: {method: simpo, optimizer: adamw, beta: 2.0, gamma: 1.0}
+  DPO-S: {method: dpo, optimizer: sgd, beta: 0.1}
+  DPO-N: {method: dpo, optimizer: nesterov, beta: 0.1}
+  DPO-AG: {method: dpo, optimizer: adagrad, beta: 0.1}
+  DPO-R: {method: dpo, optimizer: rmsprop, beta: 0.1}

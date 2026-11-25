@@ -1,0 +1,41 @@
+# COMP6704 offline preference optimization
+
+This experiment compares SFT, DPO, IPO, normalized hinge and SimPO on Qwen2.5-0.5B-Instruct, then compares five optimizers on DPO. Each formal run uses one RTX 3090. Four independent workers share one Slurm allocation. The fixed decisions live in `configs/experiment.yaml`.
+
+## Reproduction on compsome
+
+The environment uses Python 3.10.12, PyTorch 2.7.1+cu118, Transformers 4.57.6 and PEFT 0.18.1. Dependencies and the editable package are pinned by `uv.lock`. The model revision is `7ae557604adf67be50417f59c2c2f167def9a775`. UltraFeedback revision `3949bf5f8c17c394422ccfab0c31ea9c20bdeb85` supplies the two raw preference Parquet files. The YAML contains their SHA-256 digests and the local model and data paths. Set `PREFOPT_MODEL`, `PREFOPT_RAW` or `PREFOPT_ARTIFACTS` to override locations.
+
+```bash
+uv sync --locked --extra test
+.venv/bin/python -m pytest -q
+mkdir -p /data/beichen/slurm-logs
+sbatch --parsable job.sh
+```
+
+`job.sh` uses the preemptible QoS and four GPUs. In an existing four-GPU Slurm allocation, run `bash run_all.sh` to use every allocated device. Pass `--gpus` followed by a comma-separated list of allocated physical GPU indices to choose devices. Benchmarking uses one GPU serially, followed by four concurrent workers for screening and formal training. Timings record the node's simultaneous allocations and the GPU UUID and PCI location. Each job and run records its own resource use.
+
+Each stage can also be called as `.venv/bin/python -m prefopt STAGE` from this directory. The pipeline runs `prepare`, `reference`, `smoke`, `benchmark`, `sweep`, `train`, `evaluate` and `summarize`. The CPU-only preparation verifies the raw files and model weights, excludes cross-split overlaps, and stores tokenized records, split IDs, fixed orders, rejection counts and length distributions under `artifacts/data`. The repository's `artifacts` link points to the local data volume. Reference scores include only the final assistant response and one end marker. The frozen head computes full-vocabulary log probabilities only at scored positions and accumulates the sequence sums in FP32.
+
+## Rerunning an individual configuration
+
+Use an allocated GPU and any of seeds 19, 42 or 67. The following loop shows every valid method/optimizer pair for seed 19.
+
+```bash
+for pair in 'sft adamw' 'dpo adamw' 'ipo adamw' 'hinge adamw' 'simpo adamw' \
+            'dpo sgd' 'dpo nesterov' 'dpo adagrad' 'dpo rmsprop'; do
+    read -r method optimizer <<< "$pair"
+    .venv/bin/python -m prefopt train --method "$method" --optimizer "$optimizer" \
+        --seed 19 --lock artifacts/selection/locked.json
+done
+```
+
+The run directory records the effective settings, software and Git version, step-level metrics, predictions, and checksummed checkpoints containing every adapter, optimizer state, scheduler position, batch cursor, scaler, and random-generator state. Resubmitting the same job skips verified completions and resumes incomplete runs from the newest intact checkpoint. The baseline validation and test predictions reuse the frozen reference evaluated at the same weights. Held-out test scoring starts after hyperparameters are locked.
+
+## Rebuilding outputs
+
+```bash
+.venv/bin/python -m prefopt summarize --artifacts artifacts
+```
+
+The summary reads saved predictions, checks the test prompt IDs, and rebuilds the CSV tables and three figures in `artifacts/results`. Benchmark measurements are under `artifacts/benchmarks`, the selection record is under `artifacts/selection`, and predictions and checkpoints are under `artifacts/runs`. Each result can be traced to a configuration, seed, checkpoint and prediction file.
