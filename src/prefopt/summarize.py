@@ -81,11 +81,11 @@ def test_metrics(cfg, a, tie):
     return correct,rows
 
 
-def paired_table(outcomes,seeds,samples,rng_seed):
+def paired_table(outcomes,seeds,samples,rng_seed,comparisons=PAIRS):
     n=len(next(iter(outcomes.values())))
     draws=np.random.default_rng(rng_seed).integers(0,n,size=(samples,n),dtype=np.int32)
     result=[]
-    for a,b in PAIRS:
+    for a,b in comparisons:
         if any((cid,s) not in outcomes for cid in (a,b) for s in seeds):
             continue
         differences=np.array([100*(outcomes[a,s]-outcomes[b,s]) for s in seeds])

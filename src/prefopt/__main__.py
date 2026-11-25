@@ -7,7 +7,8 @@ from .storage import Experiment
 
 def main():
     p = argparse.ArgumentParser(description="Offline preference optimization experiment")
-    p.add_argument("stage", choices=("prepare","reference","smoke","benchmark","sweep","train","evaluate","summarize","worker"))
+    p.add_argument("stage", choices=("prepare","reference","smoke","benchmark","sweep","train","evaluate","summarize","worker",
+                                     "accumulation-by-length","benchmark-exclusive","simpo-robustness"))
     p.add_argument("--config", default="configs/experiment.yaml")
     p.add_argument("--artifacts")
     p.add_argument("--gpus", help="Comma-separated GPU identifiers visible in the current Slurm allocation")
@@ -49,6 +50,15 @@ def main():
     elif args.stage == "summarize":
         from .summarize import summarize
         summarize(exp)
+    elif args.stage == "accumulation-by-length":
+        from .verify_accumulation import verify_by_length
+        verify_by_length(exp)
+    elif args.stage == "benchmark-exclusive":
+        from .supplement import exclusive_benchmark
+        exclusive_benchmark(exp)
+    elif args.stage == "simpo-robustness":
+        from .supplement import simpo_robustness
+        simpo_robustness(exp)
     elif args.stage == "worker":
         from .train import execute_worker
         execute_worker(exp, json.loads(args.task))
