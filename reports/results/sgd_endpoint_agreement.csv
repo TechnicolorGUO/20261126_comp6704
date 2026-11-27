@@ -1,0 +1,4 @@
+seed,learning_rate,step,score_rule,n_prompts,n_agree,n_differ,agreement_pct,nesterov_minus_momentum_pp,initial_probe_dpo_loss,momentum_endpoint_probe_dpo_loss,nesterov_endpoint_probe_dpo_loss
+19,0.001,256,mean_token_logprob,1621,1616,5,99.691548426897,0.061690314621,0.693147182465,0.524337887764,0.523626148701
+42,0.001,256,mean_token_logprob,1621,1616,5,99.691548426897,-0.061690314621,0.693147182465,0.523376703262,0.524955689907
+67,0.001,256,mean_token_logprob,1621,1610,11,99.321406539173,-0.061690314621,0.693147182465,0.524332880974,0.52505505085

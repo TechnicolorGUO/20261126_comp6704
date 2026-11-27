@@ -1,0 +1,146 @@
+{
+  "SFT": {
+    "seconds_per_update": 0.6855201034341007,
+    "tokens_per_second": 6562.353135180454,
+    "peak_bytes": 2575165440,
+    "padded_positions": 125736,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "DPO-A": {
+    "seconds_per_update": 1.2702662266092375,
+    "tokens_per_second": 6485.697507672435,
+    "peak_bytes": 3140414464,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "IPO-A": {
+    "seconds_per_update": 1.2709854021086358,
+    "tokens_per_second": 6482.027634882167,
+    "peak_bytes": 3140413952,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "Hinge-A": {
+    "seconds_per_update": 1.2714699328062125,
+    "tokens_per_second": 6479.557469217526,
+    "peak_bytes": 3140413952,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "SimPO-A": {
+    "seconds_per_update": 1.269526286632754,
+    "tokens_per_second": 6489.477678994476,
+    "peak_bytes": 3140413440,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "DPO-S": {
+    "seconds_per_update": 1.2703139199875295,
+    "tokens_per_second": 6485.454005007578,
+    "peak_bytes": 3136089088,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "DPO-N": {
+    "seconds_per_update": 1.271026958944276,
+    "tokens_per_second": 6481.815701881736,
+    "peak_bytes": 3136089088,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "DPO-AG": {
+    "seconds_per_update": 1.2728765485808253,
+    "tokens_per_second": 6472.397114382744,
+    "peak_bytes": 3136089088,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  },
+  "DPO-R": {
+    "seconds_per_update": 1.272713623533491,
+    "tokens_per_second": 6473.2256712448125,
+    "peak_bytes": 3136089088,
+    "padded_positions": 254112,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "physical": 1,
+      "allocation_index": 0,
+      "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+      "pci": "00000000:52:00.0",
+      "job": "1444",
+      "job_gpus": "1,2,3,4",
+      "visible": "0,1,2,3"
+    }
+  }
+}

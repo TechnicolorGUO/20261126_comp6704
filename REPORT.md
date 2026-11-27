@@ -1,6 +1,6 @@
 # COMP6704 离线偏好优化实验简报
 
-在 UltraFeedback 的 1,621 对测试回答上，**SimPO 的排序准确率最高，达到 69.69%，比 SFT 高 14.66 个百分点**。在同一训练预算下，IPO 的增幅为 4.05 个百分点，DPO 为 1.03 个百分点。
+在 UltraFeedback 的 1,621 对测试回答上，**按每 token 平均对数概率评分，SimPO 的排序准确率最高，达到 69.69%，比 SFT 高 14.66 个百分点**。在同一训练预算下，IPO 的增幅为 4.05 个百分点，DPO 为 1.03 个百分点。
 
 用 LoRA 微调 Qwen2.5-0.5B-Instruct，训练集有 2,048 对回答，验证集有 256 对。35 次选参运行完成后锁定超参数，9 个配置各用 3 个种子训练 256 步，27 次正式训练全部完成。测试时按每个回答的平均 token 对数概率排序，模型给数据集中的首选回答更高分就计 1 分，平局计半分。
 
@@ -23,9 +23,13 @@ SimPO 直接优化首选与落选回答的平均 token 对数概率之差。验�
 
 用同样的 2,000 次提示级配对重采样做事后分析，SimPO 相对 SFT 的增幅为 **14.66 个百分点**，95% 区间为 **+11.97 至 +17.52**。在首选与落选回答长度接近的 414 对上（长度比 0.8–1.25），SimPO 和 SFT 的准确率分别为 **68.20% 和 50.00%**。首选回答较短和较长的两组也分别提高了 8.38 和 17.20 个百分点。[分组准确率与配对区间](reports/results/simpo_robustness.csv)
 
+在同一批测试对上改用参考校正序列总分后，DPO 为 **64.86%**，SimPO 为 **51.78%**。在长度相近的 414 对上按原始序列总分排序，SimPO 为 **62.96%**，SFT 为 **49.36%**，配对差 **+13.61 个百分点**（95% 区间 **[+8.05, +19.32]**）。[三种共同评分与区间](reports/results/scoring_rule_comparison.csv)
+
 ## DPO 优化器对比
 
-五种优化器的平均准确率从 Adagrad 的 55.62% 到 Momentum SGD 的 56.30%，相差 0.68 个百分点。Nesterov 与普通动量 SGD 仅差 0.02 个百分点。Adagrad 的种子间波动最大，标准差为 2.29 个百分点。[优化器曲线](reports/results/figure3_optimizers.png)
+五种优化器的平均准确率从 Adagrad 的 55.62% 到 Momentum SGD 的 56.30%，相差 0.68 个百分点。Nesterov 减普通动量 SGD 的差为 −0.02 个百分点。三个种子中分别有 5、5、11 对的终点判定不同。Adam 和 RMSprop 都在首次探针评估时达到阈值（≤64 步）。[SGD 终点判定](reports/results/sgd_endpoint_agreement.csv) · [探针记录](reports/results/convergence.csv)
+
+Adagrad 的种子间波动最大，标准差为 2.29 个百分点。[优化器曲线](reports/results/figure3_optimizers.png)
 
 ## 精度与效率复核
 
@@ -34,5 +38,5 @@ SimPO 直接优化首选与落选回答的平均 token 对数概率之差。验�
 四张 RTX 3090 分别运行独立训练。九项测速在同一张卡上逐项完成，期间同机另有作业。每次更新耗时约 0.69 秒（SFT）或 1.27 秒（偏好训练）。[运行记录](reports/results/audit.json) · [复现命令](README.md#reproduction-on-compsome)
 
 <!-- exclusive-timing:start -->
-整机独占测速已提交为 Slurm 作业 `1446`，正在等待节点释放。
+整机独占复测作业 1446 在运行前取消。正文采用作业 1444 的同卡测量。
 <!-- exclusive-timing:end -->

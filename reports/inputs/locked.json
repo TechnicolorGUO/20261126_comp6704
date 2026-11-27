@@ -1,0 +1,93 @@
+{
+  "micro": 8,
+  "accumulation": 2,
+  "precision": "bf16",
+  "max_length": 1024,
+  "manifest": "e6ad9dc4c47e1848233e956bcd18a379adbe829c40b1b63b11ee8413af834402",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "physical": 1,
+    "allocation_index": 0,
+    "uuid": "GPU-486e4534-6ac9-050a-1c20-ad93180cbaf7",
+    "pci": "00000000:52:00.0",
+    "job": "1444",
+    "job_gpus": "1,2,3,4",
+    "visible": "0,1,2,3"
+  },
+  "steps": 256,
+  "engine": "38d260409562a754690becf161e53112b4f4a8eef25d7cc82bf786d3a142a356",
+  "dataset_revision": "3949bf5f8c17c394422ccfab0c31ea9c20bdeb85",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "methods": {
+    "SFT": {
+      "lr": 0.0002,
+      "beta": 0.0,
+      "gamma": 0,
+      "validation_accuracy": 0.59765625,
+      "source": "runs/sweep/SFT/11/lr0.0002_b0_a1fcc48d5d40"
+    },
+    "DPO-A": {
+      "lr": 0.0002,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.59765625,
+      "source": "runs/sweep/DPO-A/11/lr0.0002_b0.1_7d0ac27f72e5"
+    },
+    "IPO-A": {
+      "lr": 0.0002,
+      "beta": 1.0,
+      "gamma": 0,
+      "validation_accuracy": 0.640625,
+      "source": "runs/sweep/IPO-A/11/lr0.0002_b1_047d6e2e1b0c"
+    },
+    "Hinge-A": {
+      "lr": 0.0002,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.59375,
+      "source": "runs/sweep/Hinge-A/11/lr0.0002_b0.1_333a1c7870fc"
+    },
+    "SimPO-A": {
+      "lr": 0.0002,
+      "beta": 2.0,
+      "gamma": 1.0,
+      "validation_accuracy": 0.65234375,
+      "source": "runs/sweep/SimPO-A/11/lr0.0002_b2_7649fd687825"
+    },
+    "DPO-S": {
+      "lr": 0.001,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.59375,
+      "source": "runs/sweep/DPO-S/11/lr0.001_b0.1_81e3e5ceaf13"
+    },
+    "DPO-N": {
+      "lr": 0.001,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.58984375,
+      "source": "runs/sweep/DPO-N/11/lr0.001_b0.1_b0114a4ed9c0"
+    },
+    "DPO-AG": {
+      "lr": 0.005,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.6015625,
+      "source": "runs/sweep/DPO-AG/11/lr0.005_b0.1_df9d5f897758"
+    },
+    "DPO-R": {
+      "lr": 0.0002,
+      "beta": 0.1,
+      "gamma": 0,
+      "validation_accuracy": 0.59765625,
+      "source": "runs/sweep/DPO-R/11/lr0.0002_b0.1_7d38e1193a27"
+    }
+  },
+  "pending": [],
+  "ipo": {
+    "p90": 0.37342098355293274,
+    "threshold": 0.5,
+    "reason": "beta 2 did not strictly improve validation ranking"
+  },
+  "tie_epsilon": 1e-06
+}

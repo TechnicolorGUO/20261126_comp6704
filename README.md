@@ -4,7 +4,27 @@ This experiment compares SFT, DPO, IPO, normalized hinge and SimPO on Qwen2.5-0.
 
 [中文实验简报 · Results and figures](REPORT.md)
 
+## Reproduce the v0 report on a CPU
+
+Run from the repository root or the extracted source archive with Python 3.10.
+
+```bash
+python3.10 -m venv .report-venv
+.report-venv/bin/python -m pip install numpy==2.2.6 matplotlib==3.10.9 PyYAML==6.0.4
+.report-venv/bin/python scripts/reproduce_report.py
+```
+
+The script reconstructs the ten-row endpoint table, the four prespecified comparisons, the six post hoc scoring comparisons and the three SGD agreement rows. It checks every cell against the published tables (absolute tolerance 1e-9) and writes the CSVs and all three figures in PDF and PNG to `build/report-v0/`. Supply `--output DIR` to change this directory. Runtime and memory come from the recorded hardware measurements, and the training and validation figures use the recorded curves.
+
+[Endpoint table](reports/results/main.csv) · [Prespecified intervals](reports/results/paired.csv) · [Scoring rules](reports/results/scoring_rule_comparison.csv) · [SGD agreement](reports/results/sgd_endpoint_agreement.csv) · [Convergence checkpoints](reports/results/convergence.csv) · [Screening results](reports/results/selection.csv)
+
+The compressed [test scores](reports/inputs/test_scores.npz) contain 1,621 ordered prompt hashes, answer lengths, frozen base scores, and the chosen and rejected sequence log probabilities for nine configurations and seeds 19, 42 and 67. [Locked settings](reports/inputs/locked.json), [recorded timings](reports/inputs/timings.json) and [training/validation curves](reports/results/curves.csv) accompany the scores. Original Parquet and checkpoint locations in [the run index](reports/results/per_seed.csv) are relative to the full artifact directory on the training server.
+
+To regenerate the compact scores in the locked training environment, run `PYTHONPATH=src .venv/bin/python scripts/export_report_scores.py --artifacts /path/to/artifacts --output /tmp/test_scores.npz`. The exporter verifies the prediction checksums, prompt identities, answer lengths and frozen reference scores across runs.
+
 ## Reproduction on compsome
+
+For fresh GPU training, use a Git checkout so the pipeline can record its revision. When starting from the extracted source archive, initialize a repository and commit the source first. Install the pinned [Qwen model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775) and the [UltraFeedback preference shards](https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized/tree/3949bf5f8c17c394422ccfab0c31ea9c20bdeb85/data). Point `PREFOPT_RAW` at the directory containing `train_prefs-00000-of-00001.parquet` and `test_prefs-00000-of-00001.parquet`. On another cluster, adapt the Slurm partition, QoS and log paths in `job.sh`. The v0 configuration fixes 256 formal updates, so a replay on a later date uses the original horizon.
 
 The environment uses Python 3.10.12, PyTorch 2.7.1+cu118, Transformers 4.57.6 and PEFT 0.18.1. Dependencies and the editable package are pinned by `uv.lock`. The model revision is `7ae557604adf67be50417f59c2c2f167def9a775`. UltraFeedback revision `3949bf5f8c17c394422ccfab0c31ea9c20bdeb85` supplies the two raw preference Parquet files. The YAML contains their SHA-256 digests and the local model and data paths. Set `PREFOPT_MODEL`, `PREFOPT_RAW` or `PREFOPT_ARTIFACTS` to override locations.
 
@@ -17,7 +37,7 @@ sbatch --parsable job.sh
 
 `job.sh` uses the preemptible QoS and four GPUs. In an existing four-GPU Slurm allocation, run `bash run_all.sh` to use every allocated device. Pass `--gpus` followed by a comma-separated list of allocated physical GPU indices to choose devices. Benchmarking uses one GPU serially, followed by four concurrent workers for screening and formal training. Timings record the node's simultaneous allocations and the GPU UUID and PCI location. Each job and run records its own resource use.
 
-Each stage can also be called as `.venv/bin/python -m prefopt STAGE` from this directory. The pipeline runs `prepare`, `reference`, `smoke`, `benchmark`, `sweep`, `train`, `evaluate` and `summarize`. The CPU-only preparation verifies the raw files and model weights, excludes cross-split overlaps, and stores tokenized records, split IDs, fixed orders, rejection counts and length distributions under `artifacts/data`. The repository's `artifacts` link points to the local data volume. Reference scores include only the final assistant response and one end marker. The frozen head computes full-vocabulary log probabilities only at scored positions and accumulates the sequence sums in FP32.
+Each stage can also be called as `.venv/bin/python -m prefopt STAGE` from this directory. The pipeline runs `prepare`, `reference`, `smoke`, `benchmark`, `sweep`, `train`, `evaluate` and `summarize`. The CPU-only preparation verifies the raw files and model weights, excludes cross-split overlaps, and stores tokenized records, split IDs, fixed orders, rejection counts and length distributions under `artifacts/data`. The training server uses an untracked `artifacts` link to its data volume. Reference scores include only the final assistant response and one end marker. The frozen head computes full-vocabulary log probabilities only at scored positions and accumulates the sequence sums in FP32.
 
 ## Rerunning an individual configuration
 
@@ -62,4 +82,4 @@ sbatch --qos=preemptible --nodes=1 --exclusive --gres=gpu:8 --cpus-per-task=8 --
 
 Raw follow-up measurements are in `artifacts/supplement`. GPU outputs are grouped by Slurm job ID. Each exclusive timing checks the Slurm allocation and GPU compute processes before and after measurement. [Supplementary results](REPORT.md#精度与效率复核)
 
-After the exclusive run completes, `python3 scripts/render_exclusive_report.py artifacts/supplement/exclusive/JOB_ID` verifies the raw step windows, updates the timing columns of the published endpoint table, and adds throughput and time-to-threshold results to the report.
+Job 1446 was canceled before it ran. The v0 report uses the original same-GPU timings from shared-node job 1444. For a future completed exclusive run, `python3 scripts/render_exclusive_report.py artifacts/supplement/exclusive/JOB_ID` verifies the raw step windows, updates the timing columns of the published endpoint table, and adds throughput and time-to-threshold results to the report.

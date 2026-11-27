@@ -71,9 +71,14 @@ def benchmark(exp):
     gpu = gpu_info()
     precision = "bf16" if torch.cuda.is_bf16_supported() else "fp16"
     engine = engine_signature()
+    fixed_steps = exp.spec["training"].get("fixed_steps")
+    if fixed_steps is not None and fixed_steps not in (exp.spec["training"]["full_steps"], exp.spec["training"]["short_steps"]):
+        raise ValueError("fixed_steps must be one of the two configured budgets")
     if end_file.exists():
         prev = read(end_file)
         if prev["manifest"] == corpus.manifest["hash"] and prev["engine"] == engine:
+            if fixed_steps is not None and prev["steps"] != fixed_steps:
+                raise ValueError("Saved budget differs from fixed_steps. Use a fresh artifact directory.")
             return
     gating = read(exp.art/"smoke/passed.json")
     refs = References(exp,corpus,precision)
@@ -137,6 +142,8 @@ def benchmark(exp):
                                  "formal_training_gpu_seconds":formal,"validation_writes_gpu_seconds":eval_writes}
     full,short = exp.spec["training"]["full_steps"],exp.spec["training"]["short_steps"]
     selected = full if now+timedelta(seconds=estimates[str(full)]["seconds_four_gpu"]) <= deadline else short
+    if fixed_steps is not None:
+        selected = fixed_steps
     write_json(directory/"timings.json", {k:{key:r[key] for key in ("seconds_per_update","tokens_per_second","peak_bytes","padded_positions","gpu")} for k,r in measured.items()})
     write_json(end_file,{"steps":selected,"estimates":estimates,"computed_at":now.isoformat(),"deadline":deadline.isoformat(),
                          "dpo_seconds_updates_11_50":dpo40,"seconds_per_validation":validation,"estimated_test_seconds":test_seconds,

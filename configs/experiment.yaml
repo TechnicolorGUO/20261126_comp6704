@@ -27,6 +27,7 @@ training:
   gradient_clip: 1.0
   warmup: 8
   sweep_steps: 64
+  fixed_steps: 256  # Replay the recorded common budget on later dates.
   full_steps: 256
   short_steps: 128
   deadline: '2026-11-27T23:00:00+08:00'
