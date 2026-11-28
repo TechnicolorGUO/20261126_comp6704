@@ -2,8 +2,6 @@
 
 This experiment compares SFT, DPO, IPO, normalized hinge and SimPO on Qwen2.5-0.5B-Instruct, then compares five optimizers on DPO. Each formal run uses one RTX 3090. Four independent workers share one Slurm allocation. The fixed decisions live in `configs/experiment.yaml`.
 
-[中文实验简报 · Results and figures](REPORT.md)
-
 ## Experiment overview
 
 ![Training setup and scoring-rule disagreement on a held-out UltraFeedback pair](reports/experiment-overview.png)
@@ -86,6 +84,6 @@ sbatch --qos=normal --gres=gpu:1 --cpus-per-task=8 --mem=48G --time=00:30:00 job
 sbatch --qos=preemptible --nodes=1 --exclusive --gres=gpu:8 --cpus-per-task=8 --mem=64G --time=00:25:00 job.sh benchmark-exclusive
 ```
 
-Raw follow-up measurements are in `artifacts/supplement`. GPU outputs are grouped by Slurm job ID. Each exclusive timing checks the Slurm allocation and GPU compute processes before and after measurement. [Supplementary results](REPORT.md#精度与效率复核)
+Raw follow-up measurements are in `artifacts/supplement`. GPU outputs are grouped by Slurm job ID. Each exclusive timing checks the Slurm allocation and GPU compute processes before and after measurement. [Precision by length](reports/results/accumulation_by_length.csv) · [SimPO robustness](reports/results/simpo_robustness.csv)
 
-Job 1446 was canceled before it ran. The v0 report uses the original same-GPU timings from shared-node job 1444. For a future completed exclusive run, `python3 scripts/render_exclusive_report.py artifacts/supplement/exclusive/JOB_ID` verifies the raw step windows, updates the timing columns of the published endpoint table, and adds throughput and time-to-threshold results to the report.
+Job 1446 was canceled before it ran. The v0 report uses the original same-GPU timings from shared-node job 1444. For a future completed exclusive run, `python3 scripts/render_exclusive_report.py artifacts/supplement/exclusive/JOB_ID` verifies the raw step windows, updates the timing columns of the published endpoint table, and saves the throughput and time-to-threshold measurements under `reports/results/`.

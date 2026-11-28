@@ -63,32 +63,34 @@ def update_report(run, repo):
             if not math.isclose(seconds, float(row["estimated_exclusive_seconds"]), rel_tol=1e-10):
                 raise ValueError("Incorrect time to the observed training-loss threshold")
             threshold_times.append(seconds)
-    sft = by_method["SFT"]
-    other_times = [float(r["seconds_per_update"]) for r in timings if r["config_id"] != "SFT"]
-    other_rates = [float(r["answer_tokens_per_second"]) for r in timings if r["config_id"] != "SFT"]
-    text = (f"Slurm 作业 `{job}` 独占整机，在与原测速相同的 RTX 3090 上依次重测了全部 {len(timings)} 个配置。"
-            f"每次更新耗时 {float(sft['seconds_per_update']):.3f} 秒（SFT）或 "
-            f"{min(other_times):.3f}–{max(other_times):.3f} 秒（偏好训练）。"
-            f"有效回答吞吐分别为 {float(sft['answer_tokens_per_second']):,.0f} 和 "
-            f"{min(other_rates):,.0f}–{max(other_rates):,.0f} tokens/s。")
-    if threshold_times:
-        text += (f"在达到训练探针 DPO loss 下降 10% 的 {len(threshold_times)} 次运行中，"
-                 f"首次观测到达标的估算训练时间为 {min(threshold_times):.1f}–{max(threshold_times):.1f} 秒。")
-    text += ("[独占测速与原计时](reports/results/exclusive_timings.csv) · "
-             "[逐种子达标时间](reports/results/exclusive_convergence.csv) · "
-             "[独占记录](reports/results/exclusive_run.json)")
-    start, end = "<!-- exclusive-timing:start -->", "<!-- exclusive-timing:end -->"
     report_path = repo / "REPORT.md"
-    report = report_path.read_text()
-    block = f"{start}\n{text}\n{end}"
-    if report.count(start) == report.count(end) == 1:
-        before, rest = report.split(start)
-        _, after = rest.split(end)
-        report = before + block + after
-    elif start not in report and end not in report:
-        report = report.rstrip() + "\n\n## 整机独占测速\n\n" + block + "\n"
-    else:
-        raise ValueError("Ambiguous report markers")
+    report = None
+    if report_path.is_file():
+        sft = by_method["SFT"]
+        other_times = [float(r["seconds_per_update"]) for r in timings if r["config_id"] != "SFT"]
+        other_rates = [float(r["answer_tokens_per_second"]) for r in timings if r["config_id"] != "SFT"]
+        text = (f"Slurm 作业 `{job}` 独占整机，在与原测速相同的 RTX 3090 上依次重测了全部 {len(timings)} 个配置。"
+                f"每次更新耗时 {float(sft['seconds_per_update']):.3f} 秒（SFT）或 "
+                f"{min(other_times):.3f}–{max(other_times):.3f} 秒（偏好训练）。"
+                f"有效回答吞吐分别为 {float(sft['answer_tokens_per_second']):,.0f} 和 "
+                f"{min(other_rates):,.0f}–{max(other_rates):,.0f} tokens/s。")
+        if threshold_times:
+            text += (f"在达到训练探针 DPO loss 下降 10% 的 {len(threshold_times)} 次运行中，"
+                     f"首次观测到达标的估算训练时间为 {min(threshold_times):.1f}–{max(threshold_times):.1f} 秒。")
+        text += ("[独占测速与原计时](reports/results/exclusive_timings.csv) · "
+                 "[逐种子达标时间](reports/results/exclusive_convergence.csv) · "
+                 "[独占记录](reports/results/exclusive_run.json)")
+        start, end = "<!-- exclusive-timing:start -->", "<!-- exclusive-timing:end -->"
+        report = report_path.read_text()
+        block = f"{start}\n{text}\n{end}"
+        if report.count(start) == report.count(end) == 1:
+            before, rest = report.split(start)
+            _, after = rest.split(end)
+            report = before + block + after
+        elif start not in report and end not in report:
+            report = report.rstrip() + "\n\n## 整机独占测速\n\n" + block + "\n"
+        else:
+            raise ValueError("Ambiguous report markers")
     for row in main:
         cid = row["config_id"]
         row["timing_job"] = job if cid in by_method else ""
@@ -104,7 +106,8 @@ def update_report(run, repo):
         (dest / name).write_text((run / name).read_text())
     (dest / "exclusive_run.json").write_bytes((run / "completed.json").read_bytes())
     (dest / "main.csv").write_text(table.getvalue())
-    report_path.write_text(report)
+    if report is not None:
+        report_path.write_text(report)
 
 
 if __name__ == "__main__":
