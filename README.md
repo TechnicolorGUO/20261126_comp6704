@@ -4,6 +4,12 @@ This experiment compares SFT, DPO, IPO, normalized hinge and SimPO on Qwen2.5-0.
 
 [中文实验简报 · Results and figures](REPORT.md)
 
+## Experiment overview
+
+![Training setup and scoring-rule disagreement on a held-out UltraFeedback pair](reports/experiment-overview.png)
+
+The test pair was selected to illustrate disagreement among scoring rules. Margins use the full answers and the DPO and SimPO Adam checkpoints at update 256, seed 42. Bars are scaled within each rule. The † marks the post hoc reference-adjusted comparison.
+
 ## Reproduce the v0 report on a CPU
 
 Run from the repository root or the extracted source archive with Python 3.10.
